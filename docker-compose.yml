@@ -1,0 +1,92 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: .docker/nginx/Dockerfile
+    container_name: technopolis_nginx
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+      - ./.docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    ports:
+      - "8000:80"
+    depends_on:
+      - php
+    networks:
+      - technopolis
+
+  php:
+    build:
+      context: .
+      dockerfile: .docker/php/Dockerfile
+      network: host
+    container_name: technopolis_php
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - ./:/var/www
+    environment:
+      - PHP_IDE_CONFIG=serverName=technopolis
+      - SESSION_DRIVER=file
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    depends_on:
+      - mysql
+    networks:
+      - technopolis
+
+  mysql:
+    image: mysql:8.0
+    container_name: technopolis_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: technopolis_hr
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: technopolis
+      MYSQL_PASSWORD: technopolis_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/dumps:/docker-entrypoint-initdb.d
+    ports:
+      - "3306:3306"
+    networks:
+      - technopolis
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  ai:
+    build:
+      context: .
+      dockerfile: .docker/ai/Dockerfile
+      network: host
+    container_name: technopolis_ai
+    restart: unless-stopped
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    volumes:
+      - ~/.ssh:/root/.ssh:ro
+    ports:
+      - "8001:8000"
+    depends_on:
+      - php
+    networks:
+      - technopolis
+      - ai_net
+
+volumes:
+  mysql_data:
+
+networks:
+  technopolis:
+    external: true
+  ai_net:
+    driver: bridge
+    driver_opts:
+      com.docker.network.driver.mtu: "1450"
