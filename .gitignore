@@ -1,0 +1,46 @@
+# Created by Gemini
+
+# Dependencies
+/node_modules
+/vendor
+
+# Public assets and storage
+/public/build
+/public/hot
+/public/storage
+
+# Storage files (except for .gitignore)
+/storage/*.key
+/storage/app/*
+/storage/app/public/*
+!/storage/app/.gitignore
+!/storage/app/public/.gitignore
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+!/storage/framework/.gitignore
+/storage/logs/*.log
+!/storage/logs/.gitignore
+
+# Environment files
+.env
+.env.backup
+.env.production
+.env.testing
+
+# Testing
+.phpunit.result.cache
+coverage/
+
+# Tools and misc
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+composer.phar
+
+# IDE specific
+.idea/
+.vscode/
+.DS_Store
